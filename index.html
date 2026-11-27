@@ -950,7 +950,8 @@ const REASONS=[
  "Tu fica linda arrumada e fica linda de moletom.","A tua risada é o som que eu mais gosto.","Aquela foto tua de chimarrão na orla, que eu não canso de olhar.","Tu de azul naquela noite. Eu não consegui parar de olhar.",
  "A nossa foto de mãos dadas em Gramado.","O castelo do Beto Carrero ficou pequeno perto de ti.","A cidade inteira acesa lá embaixo, e eu olhando pra ti.","Tu me escolheu, e eu te escolho de volta todo dia.",
  "Contigo eu quero ficar velhinho.","Tu é, e sempre vai ser, a pessoa que eu mais gosto.","Tu é o amor da minha vida.","A nossa primeira saída, que eu lembro até hoje.",
- "O nosso primeiro beijo, na Sogipa.","Tu é especial pra mim de um jeito que eu nem sei explicar.","A gente sai de preto sem nem combinar.","Na foto do \"Procurado\", tu é a melhor comparsa que eu podia ter."];
+ "O nosso primeiro beijo, na Sogipa.","Tu é especial pra mim de um jeito que eu nem sei explicar.","A gente sai de preto sem nem combinar.","Na foto do \"Procurado\", tu é a melhor comparsa que eu podia ter.",
+ "Tu fica linda com qualquer cabelo.","Obs.: eu prefiro ondulado 😭"];
 
 /* ===== util ===== */
 const $=s=>document.querySelector(s);
@@ -1398,9 +1399,12 @@ $("#lbClose").onclick=()=>$("#lb").hidden=true;$("#lbPrev").onclick=()=>openLb(c
 $("#lb").onclick=e=>{if(e.target.id==="lb")$("#lb").hidden=true};
 addEventListener("keydown",e=>{if($("#lb").hidden)return;if(e.key==="Escape")$("#lb").hidden=true;if(e.key==="ArrowLeft")openLb(cur-1);if(e.key==="ArrowRight")openLb(cur+1)});
 /* motivos: saem embaralhados, sem repetir até acabar; o número é o do motivo na lista completa */
-let rorder=shuffle(REASONS.map((_,i)=>i)),ri=0,rprev=null,rshown=0,rAnim=null,rTick=null;
+/* o "obs" do cabelo só faz sentido logo depois do motivo do cabelo: os dois andam juntos no embaralhamento */
+const R_CAB=REASONS.indexOf("Tu fica linda com qualquer cabelo."),R_OBS=REASONS.indexOf("Obs.: eu prefiro ondulado 😭");
+const pairR=o=>{if(R_CAB<0||R_OBS<0)return o;o.splice(o.indexOf(R_OBS),1);o.splice(o.indexOf(R_CAB)+1,0,R_OBS);return o};
+let rorder=pairR(shuffle(REASONS.map((_,i)=>i))),ri=0,rprev=null,rshown=0,rAnim=null,rTick=null;
 function nextReason(first){const k=rorder[ri],N=REASONS.length,card=$("#reason"),lab=$("#reasonN");ri++;
-  if(ri>=rorder.length){ri=0;shuffle(rorder);if(rorder[0]===k)rorder.push(rorder.shift())}   // recomeça embaralhado, sem repetir o que acabou de aparecer
+  if(ri>=rorder.length){ri=0;pairR(shuffle(rorder));if(rorder[0]===k)rorder.push(rorder.shift())}   // recomeça embaralhado, sem repetir o que acabou de aparecer
   card.dataset.k=k;clearInterval(rTick);
   if(first===true||!card.animate||matchMedia("(prefers-reduced-motion: reduce)").matches){card.textContent=REASONS[k];lab.textContent=`motivo ${k+1} de ${N}`;rprev=k;return}
   rshown++;if(rAnim)rAnim.cancel();                                                           // o cartão vira: some de lado, troca o texto, volta
