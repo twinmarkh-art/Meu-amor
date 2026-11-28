@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Reconciliacao//Avisos//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:America/Sao_Paulo
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:-0300
+TZOFFSETTO:-0300
+TZNAME:-03
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:jejum-sexta@reconciliacao
+DTSTAMP:20261128T120000Z
+DTSTART;TZID=America/Sao_Paulo:20261204T063000
+DTEND;TZID=America/Sao_Paulo:20261204T064500
+RRULE:FREQ=WEEKLY;BYDAY=FR
+SUMMARY:Sexta de jejum (culto dos adolescentes)
+DESCRIPTION:Dia de jejum e oração pelo culto dos adolescentes. https://tw
+ inmarkh-art.github.io/Meu-amor/#biblia
+URL:https://twinmarkh-art.github.io/Meu-amor/#biblia
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Sexta de jejum (culto dos adolescentes)
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

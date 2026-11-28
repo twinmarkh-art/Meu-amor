@@ -42,6 +42,6 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match("./")));
     return;
   }
-  if (/\/(biblia|img|snd|icons)\//.test(u.pathname) || /manifest\.webmanifest$/.test(u.pathname))
+  if (/\/(biblia|img|snd|icons|agenda)\//.test(u.pathname) || /manifest\.webmanifest$/.test(u.pathname))
     e.respondWith(guardadoPrimeiro(ARQUIVOS, r));
 });

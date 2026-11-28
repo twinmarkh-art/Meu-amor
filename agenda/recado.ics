@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Reconciliacao//Avisos//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:America/Sao_Paulo
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:-0300
+TZOFFSETTO:-0300
+TZNAME:-03
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:recado-do-dia@reconciliacao
+DTSTAMP:20261128T120000Z
+DTSTART;TZID=America/Sao_Paulo:20261130T123000
+DTEND;TZID=America/Sao_Paulo:20261130T124000
+RRULE:FREQ=DAILY
+SUMMARY:Reconciliação: recado do dia
+DESCRIPTION:Abram o aplicativo: versículo do dia e o recado de amanhã (po
+ de ter surpresa). https://twinmarkh-art.github.io/Meu-amor/#biblia
+URL:https://twinmarkh-art.github.io/Meu-amor/#biblia
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reconciliação: recado do dia
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
