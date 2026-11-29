@@ -814,6 +814,10 @@ li.just .grow.done-t::after{content:"";position:absolute;left:0;right:0;top:52%;
 /* ===== DENTINHO: o mascote que passeia pelo rodapé (abas Odonto, Nossa história e Cordão de Três Dobras) ===== */
 .dn{position:fixed;left:0;bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:8;width:72px;height:84px;transform:translate3d(var(--x,24px),0,0);pointer-events:none;will-change:transform}
 html.covered .dn{display:none}
+.dn-b{transition:opacity .2s}
+.dn.fantasma .dn-b{opacity:.3}
+.dn-fala{transition:opacity .2s}
+.dn.fb .dn-fala{opacity:.12;pointer-events:none}
 /* durante um joguinho ele sai da frente */
 body:has(.wash.run,.road3.run,.fuel.run) .dn{visibility:hidden}
 .dn-b{position:absolute;inset:0;border:0;background:none;padding:0;pointer-events:auto;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transform:scaleX(var(--dir,1));filter:drop-shadow(0 4px 5px rgba(20,30,60,.28))}
@@ -821,7 +825,7 @@ body:has(.wash.run,.road3.run,.fuel.run) .dn{visibility:hidden}
 .dn-corpo,.dn-pe,.dn-bl,.dn-br,.dn-olhos,.dn-escova{transform-box:fill-box}
 .dn-olhos{transform-origin:center;animation:dnPisca 4.6s infinite}
 .dn-bl{transform-origin:100% 0}.dn-br{transform-origin:0 0}
-.dn-terno,.dn-biblia,.dn-cora,.dn-escova,.dn-espuma,.dn-ai,.dn-estrela{display:none}
+.dn-terno,.dn-biblia,.dn-cora,.dn-escova,.dn-espuma,.dn-ai,.dn-estrela,.dn-nham,.dn-tristinho,.dn-curativo{display:none}
 .dn[data-roupa="biblia"] .dn-terno,.dn[data-roupa="biblia"] .dn-biblia{display:block}
 .dn[data-roupa="historia"] .dn-cora{display:block}
 .dn-roxo{opacity:var(--rx,0);transition:opacity .25s}
@@ -860,7 +864,7 @@ body:has(.wash.run,.road3.run,.fuel.run) .dn{visibility:hidden}
 .dn-fala small{display:block;font-weight:500;font-size:11px;color:var(--muted);margin-top:2px}
 .dn-fala.entra{animation:dnFala .28s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes dnFala{from{opacity:0;transform:translateX(calc(-50% + var(--fx,0px))) translateY(8px) scale(.9)}}
-.dn-bolha{position:fixed;z-index:9;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid #b9d3ee;pointer-events:none}
+.dn-bolha{position:fixed;z-index:38;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid #b9d3ee;pointer-events:none}
 /* cantinho de conversa */
 #dnScrim{z-index:33}
 #dnSheet{z-index:34}
@@ -874,7 +878,53 @@ body:has(.wash.run,.road3.run,.fuel.run) .dn{visibility:hidden}
 .dn-chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}
 .dn-card{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 .dn-card svg{width:64px;height:75px;overflow:visible}
-@media (prefers-reduced-motion:reduce){.dn *,.dn-fala.entra{animation:none!important}}
+/* bichinho virtual: sujeira, bocas e curativo */
+.dn-sujo{opacity:var(--sj,0);transition:opacity .25s}
+.dn.triste .dn-sorriso{display:none}.dn.triste .dn-tristinho{display:block}
+.dn.come .dn-sorriso,.dn.come .dn-tristinho{display:none}.dn.come .dn-nham{display:block;transform-box:fill-box;transform-origin:center;animation:dnNham .26s ease-in-out infinite alternate}
+.dn.curado .dn-curativo{display:block}
+@keyframes dnNham{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+/* o quartinho */
+.dq{position:fixed;inset:0;z-index:35;display:grid;grid-template-rows:auto auto 1fr auto auto auto;gap:10px;background:linear-gradient(var(--bg) 0 62%,color-mix(in srgb,var(--blush) 55%,var(--bg)) 62% 100%);color:var(--ink);padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));overflow:hidden}
+.dq-topo{display:flex;align-items:center;gap:10px}
+.dq-topo b{flex:1;font-family:var(--display);font-size:24px;line-height:1.1;color:var(--head)}
+.dq-est{font-weight:700;font-size:14px;white-space:nowrap}
+.dq-x{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:50%;width:42px;height:42px;font-size:22px;line-height:1}
+.dq-barras{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dq-barras small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+.dq-b{display:block;height:9px;border-radius:99px;background:var(--line);overflow:hidden}
+.dq-b i{display:block;height:100%;width:0;border-radius:99px;background:var(--ok);transition:width .4s,background-color .3s}
+.dq-barras .baixo i{background:var(--no)}
+.dq-palco{position:relative;display:grid;place-items:center;min-height:0}
+.dq-pet.dn{position:relative;left:auto;bottom:auto;z-index:auto;width:176px;height:205px;transform:none;pointer-events:auto;touch-action:none;display:block!important;visibility:visible!important;cursor:pointer;-webkit-user-select:none;user-select:none;filter:drop-shadow(0 10px 10px rgba(20,30,60,.2))}
+.dq-pet.dn[hidden]{display:none!important}
+.dq-pet svg{display:block;width:176px;height:205px;overflow:visible}
+.dq-rec{margin:0;text-align:center;font-weight:700;font-size:15px;min-height:2.6em;display:grid;place-items:center;text-wrap:balance}
+.dq-painel{display:grid;gap:8px;align-content:start;min-height:112px}
+.dq-dica{margin:0;text-align:center;font-size:13px;color:var(--muted);text-wrap:balance}
+.dq-comidas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dq-comidas button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:6px 2px;font-size:10.5px;font-weight:600;display:grid;gap:1px;justify-items:center;min-height:54px}
+.dq-comidas button span{font-size:22px;line-height:1.1}
+.dq-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dq-nav button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:7px 2px;font-size:11.5px;font-weight:700;display:grid;gap:1px;justify-items:center;min-height:56px}
+.dq-nav button span{font-size:21px;line-height:1.1}
+.dq-nav button[aria-pressed="true"]{background:var(--wine);color:var(--on);border-color:var(--atext)}
+.dq-voa{position:fixed;z-index:38;font-size:30px;pointer-events:none}
+.dq-gota{position:fixed;z-index:38;width:5px;height:14px;border-radius:5px;background:#6db7ee;pointer-events:none}
+/* joguinhos */
+.dq-jogo{position:relative;width:min(100%,420px);border-radius:18px;border:1px solid var(--line);background:var(--paper);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+.dq-chao{position:absolute;left:0;right:0;bottom:0;height:14px;background:color-mix(in srgb,var(--blush) 70%,var(--paper))}
+.dq-heroi.dn{position:absolute;left:34px;bottom:10px;width:48px;height:56px;z-index:auto;transform:none;display:block!important;visibility:visible!important;pointer-events:none}
+.dq-heroi svg{display:block;width:48px;height:56px;overflow:visible}
+.dq-obs{position:absolute;left:0;bottom:11px;font-size:24px;line-height:1;will-change:transform}
+.dq-placar{position:absolute;top:8px;right:12px;font-size:22px;font-family:var(--display);color:var(--head)}
+.dq-jdica{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);pointer-events:none}
+.dq-copo{position:absolute;bottom:16px;left:calc(50% - 138px + var(--p) * 92px + 8px);width:76px;height:96px;border:2px solid var(--atext);border-radius:10px 10px 24px 24px;background:linear-gradient(color-mix(in srgb,var(--wine) 80%,#fff),var(--wine));transition:left var(--d,400ms) ease-in-out,transform .32s ease;z-index:2}
+.dq-copos.mostra .dq-copo{transform:translateY(-50px)}
+.dq-copo.ok{box-shadow:0 0 0 4px var(--ok)}.dq-copo.no{box-shadow:0 0 0 4px var(--no)}
+.dq-escv{position:absolute;bottom:22px;left:calc(50% - 138px + var(--p) * 92px + 16px);width:60px;z-index:1}
+.dq-escv svg{display:block;width:100%}
+@media (prefers-reduced-motion:reduce){.dn *,.dn-fala.entra{animation:none!important}.dq-copo{transition:none}}
 </style>
 
 <div class="amb" aria-hidden="true"><div class="amb-o"></div><div class="amb-e"></div><div class="amb-h"></div><div class="amb-b"></div></div>
@@ -3092,12 +3142,12 @@ addEventListener("hashchange",aoMudar);aoMudar();
 })();
 </script>
 <script>
+(function(){"use strict";
 /* ===== DENTINHO: o mascote que passeia pelo site =====
    Anda de um lado pro outro no rodapé, para, se escova, dá uma corridinha ("bip, bip!") e solta dicas.
    Um toque nele deixa ele roxinho; pra curar é preciso esfregar com o dedo até limpar.
    Na aba Cordão de Três Dobras ele usa terninho e carrega uma Bíblia. Tem um cantinho de conversa com respostas prontas (sem IA).
    Usa os ajudantes do site: $, el, store, sfx, burst, RM, loopStart, loopStop. */
-(function(){"use strict";
 const ABAS={odonto:1,historia:1,biblia:1},DENTE="M14 30C12 14 23 7 36 12C49 7 60 14 58 30C57 41 54 45 53 54C52 62 50 68 46.5 68C43 68 43 58 41 52C40 48 32 48 31 52C29 58 29 68 25.5 68C22 68 20 62 19 54C18 45 15 41 14 30Z";
 const DESENHO=id=>`<svg viewBox="0 0 72 84" aria-hidden="true"><defs><clipPath id="${id}"><path d="${DENTE}"/></clipPath></defs><g class="dn-corpo">
 <path class="dn-bl" d="M17 40q-8 4-9 12" fill="none" stroke="#c3d2e6" stroke-width="4.2" stroke-linecap="round"/><path class="dn-br" d="M55 40q8 4 9 12" fill="none" stroke="#c3d2e6" stroke-width="4.2" stroke-linecap="round"/>
@@ -3161,7 +3211,13 @@ bot.setAttribute("aria-label","Dentinho, o mascote. Enter abre o cantinho de con
 let ligado=store.get("dn:on",true)!==false,aba="",x=24,dir=1,estado="para",ate=0,roxo=0,t0=0,proxFala=0,tFala=0,seg=false,mov=0,px=0,py=0,esfregando=false,saco=[],espumaAcc=0;
 const larg=()=>Math.max(0,innerWidth-72),visivel=()=>ligado&&!!ABAS[aba];
 function aplica(){dn.style.setProperty("--x",x.toFixed(1)+"px");dn.style.setProperty("--dir",dir);ajustaFala()}
-function classe(){dn.className="dn "+estado+(roxo>0?" roxo":"")+(esfregando?" limpando":"")}
+function classe(){dn.className="dn "+estado+(roxo>0?" roxo":"")+(esfregando?" limpando":"")+(fant?" fantasma":"")+(fantB?" fb":"")}
+/* o Dentinho nunca atrapalha o site: se tiver botão, carta, link ou campo embaixo dele, o toque atravessa e ele fica transparente */
+const TOCAVEL="a,button,input,select,textarea,label,summary,[role=button],.card,.v,.opt,canvas,video",VER=".card,.opt,canvas,video,input,textarea,select";let passa=null,fant=false,fantB=false,tOlha=0;
+function sob(cx,cy){bot.style.pointerEvents=fala.style.pointerEvents="none";const e=document.elementFromPoint(cx,cy);bot.style.pointerEvents=fala.style.pointerEvents="";return e&&e.closest?e:null}
+function porBaixo(cx,cy){const e=sob(cx,cy);return e?e.closest(TOCAVEL):null}
+/* o balão some da frente (e deixa o toque passar) quando cobre carta de jogo, opção de quiz, campo ou vídeo */
+function balaoCobre(){if(fala.hidden)return false;const r=fala.getBoundingClientRect(),y=r.top+r.height/2;return [.12,.5,.88].some(k=>{const e=sob(r.left+r.width*k,y);return !!(e&&e.closest(VER))})}
 function fica(e,ms){estado=e;ate=performance.now()+ms;classe()}
 function ajustaFala(){if(fala.hidden)return;const w=fala.offsetWidth,esq=x+36-w/2,dr=x+36+w/2;fala.style.setProperty("--fx",(esq<8?8-esq:dr>innerWidth-8?innerWidth-8-dr:0).toFixed(0)+"px")}   // o balão não sai da tela
 function falar(txt,ms,dica){clearTimeout(tFala);fala.replaceChildren(txt);if(dica)fala.append(el("small",{textContent:dica}));fala.hidden=false;ajustaFala();
@@ -3176,21 +3232,22 @@ function proximo(agora){if(seg){ate=agora+500;return}
   if(agora>proxFala&&estado!=="corre")falar(frase(),4800,"toque aqui pra conversar")}
 function quadro(agora){requestAnimationFrame(quadro);const dt=Math.min(.05,(agora-t0)/1000);t0=agora;if(!visivel()||document.hidden)return;
   if(!seg&&(estado==="anda"||estado==="corre")){x+=dir*(estado==="corre"?235:30)*(roxo>0?.5:1)*dt;if(x<=0){x=0;dir=1}else if(x>=larg()){x=larg();dir=-1}aplica()}
+  if(agora-tOlha>220&&!seg){tOlha=agora;const r=bot.getBoundingClientRect(),f=!!porBaixo(r.left+36,r.top+44),fb=balaoCobre();if(f!==fant||fb!==fantB){fant=f;fantB=fb;classe()}}
   if(agora>ate)proximo(agora)}
 function cura(){roxo=0;esfregando=false;dn.style.setProperty("--rx",0);if(typeof loopStop==="function")loopStop("escova",.15);classe();sfx("brilho");
   const r=bot.getBoundingClientRect();burst(r.left+36,r.top+30,16,["✦","✧","♥"],90,14);falar("Ufa, passou! Tô brilhando de novo. Obrigado!",4200)}
 function bolha(cx,cy){if(RM)return;const b=el("span",{className:"dn-bolha"});b.style.left=(cx+Math.random()*26-13)+"px";b.style.top=(cy+Math.random()*20-10)+"px";document.body.append(b);
   if(b.animate){b.animate([{opacity:.95,transform:"scale(.6)"},{opacity:0,transform:"translateY(-26px) scale(1.5)"}],{duration:700,easing:"ease-out"}).onfinish=()=>b.remove()}else setTimeout(()=>b.remove(),700)}
-bot.addEventListener("pointerdown",e=>{seg=true;mov=0;px=e.clientX;py=e.clientY;try{bot.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-bot.addEventListener("pointermove",e=>{if(!seg)return;const d=Math.hypot(e.clientX-px,e.clientY-py);px=e.clientX;py=e.clientY;mov+=d;
+bot.addEventListener("pointerdown",e=>{mov=0;px=e.clientX;py=e.clientY;passa=roxo>0?null:porBaixo(e.clientX,e.clientY);if(passa)return;seg=true;try{bot.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+bot.addEventListener("pointermove",e=>{if(passa){mov+=Math.hypot(e.clientX-px,e.clientY-py);px=e.clientX;py=e.clientY;return}if(!seg)return;const d=Math.hypot(e.clientX-px,e.clientY-py);px=e.clientX;py=e.clientY;mov+=d;
   if(roxo>0&&mov>6){if(!esfregando){esfregando=true;classe();if(typeof loopStart==="function")loopStart("escova",{vol:.45})}
     roxo=Math.max(0,roxo-d*.17);dn.style.setProperty("--rx",(roxo/100*.82).toFixed(2));espumaAcc+=d;if(espumaAcc>22){espumaAcc=0;bolha(e.clientX,e.clientY)}if(roxo<=0)cura()}});
 function solta(){if(!seg)return;seg=false;if(esfregando){esfregando=false;if(typeof loopStop==="function")loopStop("escova",.15);classe();if(roxo>0)falar("Tá saindo! Esfrega mais um pouco.",2600)}
   else if(mov<8){if(roxo>0)falar("Ai! De novo não. Esfrega o dedo em mim pra limpar.",3600);
     else{roxo=100;dn.style.setProperty("--rx",.82);sfx("batida");fica("para",1700);falar("Ai! Fiquei roxinho…",4200,"esfregue o dedo nele pra limpar")}}}
-bot.addEventListener("pointerup",solta);bot.addEventListener("pointercancel",()=>{seg=false;if(esfregando){esfregando=false;if(typeof loopStop==="function")loopStop("escova",.15);classe()}});
+bot.addEventListener("pointerup",()=>{if(passa){const a=passa;passa=null;if(mov<12){a.click();if(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))a.focus()}return}solta()});bot.addEventListener("pointercancel",()=>{passa=null;seg=false;if(esfregando){esfregando=false;if(typeof loopStop==="function")loopStop("escova",.15);classe()}});
 bot.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();papo()}});
-fala.addEventListener("click",papo);
+fala.addEventListener("click",e=>{const a=porBaixo(e.clientX,e.clientY);if(a){a.click();if(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))a.focus();return}papo()});
 
 /* ---------- cantinho de conversa ---------- */
 const scr=el("div",{className:"scrim",id:"dnScrim",hidden:true}),sh=el("div",{className:"sheet",id:"dnSheet",hidden:true}),shIn=el("div",{className:"in"}),log=el("div",{className:"dn-log"});
