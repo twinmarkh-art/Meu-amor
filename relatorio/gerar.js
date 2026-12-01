@@ -11,7 +11,7 @@ const capa = [
   c('[NOME DA FACULDADE]', { bold: true }),
   c('Curso de Odontologia'),
   c('RELATÓRIO DE ACOMPANHAMENTO CLÍNICO', { bold: true, size: 32 }, 4200),
-  c('Miguel Ribeiro', { size: 28 }, 600),
+  c('Abigail Ribeiro da Silva', { size: 28 }, 600),
   c('Porto Alegre', { bold: true }, 5600),
   c('2026', { bold: true }),
 ];
