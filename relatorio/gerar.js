@@ -8,8 +8,8 @@ const c = (t, o = {}, before = 0) => new Paragraph({ alignment: AlignmentType.CE
   spacing: { before, line: 360 }, children: [r(t, o)] });
 
 const capa = [
-  c('[NOME DA FACULDADE]', { bold: true }),
-  c('Curso de Odontologia'),
+  c('UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL – UFRGS', { bold: true }),
+  c('Faculdade de Odontologia'),
   c('RELATÓRIO DE ACOMPANHAMENTO CLÍNICO', { bold: true, size: 32 }, 4200),
   c('Abigail Ribeiro da Silva', { size: 28 }, 600),
   c('Porto Alegre', { bold: true }, 5600),
