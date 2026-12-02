@@ -2495,6 +2495,8 @@ window.TD_DADOS={"fonte":{"nome":"Bíblia Livre (BLIVRE), edição Textus Recept
 const D=window.TD_DADOS,L=D.livros;
 const URL_CLAUDE="https://claude.ai/artifact/RGAeGBJA6nBVayJ1UxKSEV",URL_APP="https://twinmarkh-art.github.io/Meu-amor/";
 const NO_CLAUDE=!!(window.claude&&typeof window.claude.use==="function");     // a página está dentro do Claude
+/* endereço do servidorzinho do Salomão (Cloudflare Worker, pasta salomao-servidor). Vazio = sem IA fora do Claude. */
+const URL_SALOMAO="";
 const st={get:(k,d)=>store.get("td:"+k,d),set:(k,v)=>store.set("td:"+k,v)};
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const nn=n=>String(n).padStart(2,"0");
@@ -2578,7 +2580,38 @@ const erroBox=de=>el("div",{className:"td-box"},el("p",{textContent:"Não deu pr
 
 /* --- IA (Salomão): só existe dentro do Claude, com a conta de quem está vendo --- */
 const ia={estado:NO_CLAUDE?"vendo":"sem",sample:null,pronto:null};
-ia.pronto=(async()=>{if(!NO_CLAUDE)return;let s=null;try{s=await window.claude.use("sample")}catch(e){}ia.sample=s||null;ia.estado=s?"ok":"sem";if(typeof pintaEstado==="function")pintaEstado()})();
+const VIA_SERVIDOR=!NO_CLAUDE&&!!URL_SALOMAO;
+if(VIA_SERVIDOR)ia.estado="vendo";
+/* fora do Claude: o Salomão fala pelo servidorzinho, que guarda a chave da API. Mesmo formato do window.claude: sample(texto ou mensagens,{signal,onText}) -> {text,truncated} */
+function erroIa(code,extra){const e=new Error(code);e.code=code;if(extra)Object.assign(e,extra);return e}
+async function pedeServidor(entrada,o,tipo){o=o||{};const messages=typeof entrada==="string"?[{role:"user",content:entrada}]:entrada;
+  let r;try{r=await fetch(URL_SALOMAO,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tipo,messages}),signal:o.signal})}
+  catch(e){throw erroIa(e&&e.name==="AbortError"?"cancelled":"network")}
+  if(!r.ok){let j={};try{j=await r.json()}catch(e){}
+    if(r.status===429)throw erroIa("rate_limited",{reason:"too_many"});
+    if(j.erro==="sem_chave"||j.status===401||j.status===403)throw erroIa("capability_disabled");
+    if(j.detalhe==="request_too_large")throw erroIa("prompt_too_large");
+    throw erroIa("server_error")}
+  const leitor=r.body.getReader(),dec=new TextDecoder();let buf="",text="",stop="";
+  try{for(;;){const {done,value}=await leitor.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf("\n\n"))>=0){const bloco=buf.slice(0,i);buf=buf.slice(i+2);
+      const linha=bloco.split("\n").find(l=>l.startsWith("data:"));if(!linha)continue;let ev;try{ev=JSON.parse(linha.slice(5))}catch(e){continue}
+      if(ev.type==="content_block_delta"&&ev.delta&&ev.delta.type==="text_delta"){text+=ev.delta.text;if(o.onText)try{o.onText({text})}catch(e){}}
+      else if(ev.type==="message_delta"&&ev.delta&&ev.delta.stop_reason)stop=ev.delta.stop_reason;
+      else if(ev.type==="error")throw erroIa(ev.error&&ev.error.type==="overloaded_error"?"rate_limited":"server_error",{text})}}}
+  catch(e){if(e&&e.code)throw e;throw erroIa(e&&e.name==="AbortError"?"cancelled":"network",{text})}
+  if(stop==="refusal")throw erroIa("refused",{text});
+  if(!text.trim())throw erroIa("empty_completion");
+  return {text,truncated:stop==="max_tokens"}}
+function amostraServidor(){const f=(entrada,o)=>pedeServidor(entrada,o,typeof entrada==="string"?"explica":"conversa");
+  f.json=async(prompt,o)=>{const r=await pedeServidor(prompt+"\n\nResponda somente com o objeto JSON, sem nenhum texto antes ou depois e sem blocos de código.",o,"plano");
+    const a=r.text.indexOf("{"),b=r.text.lastIndexOf("}");if(a<0||b<a)throw erroIa("invalid_json");
+    try{return JSON.parse(r.text.slice(a,b+1))}catch(e){throw erroIa("invalid_json")}};
+  return f}
+ia.pronto=(async()=>{
+  if(VIA_SERVIDOR){let ok=false;try{const r=await fetch(URL_SALOMAO,{cache:"no-store"});ok=r.ok&&(await r.json()).ok===true}catch(e){}
+    ia.sample=ok?amostraServidor():null;ia.estado=ok?"ok":"sem";if(typeof pintaEstado==="function")pintaEstado();return}
+  if(!NO_CLAUDE)return;let s=null;try{s=await window.claude.use("sample")}catch(e){}ia.sample=s||null;ia.estado=s?"ok":"sem";if(typeof pintaEstado==="function")pintaEstado()})();
 const SEM_IA=["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"];
 function msgErro(e){const c=e&&e.code;
   if(c==="cancelled")return "";
@@ -2589,6 +2622,7 @@ function msgErro(e){const c=e&&e.code;
   if(c==="refused")return "O Salomão não pôde responder a isso. Tente escrever de outro jeito.";
   if(c==="empty_completion")return "Não veio resposta. Tente de novo com outras palavras.";
   if(c==="prompt_too_large")return "A conversa ficou comprida demais. Comece uma nova conversa.";
+  if(c==="network")return "Sem conexão com o Salomão agora. Confira a internet e tente de novo.";
   return "A resposta foi interrompida. Tente de novo."}
 function caiuIa(e){if(e&&SEM_IA.includes(e.code)){ia.estado="sem";ia.sample=null;if(typeof pintaEstado==="function")pintaEstado();return true}return false}
 const QUEM={daniel:"Daniel",abigail:"Abigail",dois:"Daniel e Abigail, juntos"},QUEM_C={daniel:"Daniel",abigail:"Abigail",dois:"Nós dois"};
@@ -2845,7 +2879,7 @@ async function mandar(texto,idGuia){texto=String(texto||"").trim().slice(0,1500)
   if(ia.estado==="ok")await perguntar();else{respGuiada(texto,idGuia);salvaChat()}}
 function pintaEstado(){const e=$("#tdEstado"),n=$("#tdNota"),ok=ia.estado==="ok";if(!e)return;
   e.classList.toggle("ok",ok);e.lastChild.textContent=ok?"inteligência artificial ligada":ia.estado==="vendo"?"conferindo…":"modo guiado, sem IA";
-  if(ok)n.replaceChildren("O Salomão é uma inteligência artificial e pode errar: confiram sempre na Bíblia. Ele não substitui pastor, líder nem a igreja de vocês. A conversa fica guardada só neste aparelho, e as respostas usam a conta Claude de quem está usando.");
+  if(ok)n.replaceChildren("O Salomão é uma inteligência artificial e pode errar: confiram sempre na Bíblia. Ele não substitui pastor, líder nem a igreja de vocês. A conversa fica guardada só neste aparelho"+(VIA_SERVIDOR?".":", e as respostas usam a conta Claude de quem está usando."));
   else if(ia.estado==="vendo")n.replaceChildren();
   else if(NO_CLAUDE)n.replaceChildren("Modo guiado: respostas já escritas, sem inteligência artificial. Pra conversar com o Salomão de verdade, abra esta página logado numa conta do Claude e autorize quando ele pedir.");
   else n.replaceChildren("Modo guiado: respostas já escritas, sem inteligência artificial. O Salomão com IA funciona no endereço do Claude, usando a conta Claude de quem abrir. ",el("a",{className:"td-link",href:URL_CLAUDE,target:"_blank",rel:"noopener",textContent:"Abrir no Claude"}),".");
