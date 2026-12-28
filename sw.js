@@ -3,7 +3,7 @@
    - fotos, sons, ícones e os livros da Bíblia: usa a cópia guardada na hora e atualiza por trás;
    - vídeos: sempre direto da internet (eles são pedidos em pedaços). */
 const CASCA = "rec-casca-1", ARQUIVOS = "rec-arquivos", FONTES = "rec-fontes";
-const INICIO = ["./", "manifest.webmanifest", "icons/icon-192.png?v=2", "icons/apple-touch-icon.png"];
+const INICIO = ["./", "manifest.webmanifest", "icons/icon-192.png?v=3", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CASCA).then(c => c.addAll(INICIO)).then(() => self.skipWaiting()));
