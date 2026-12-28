@@ -36,10 +36,13 @@ self.addEventListener("fetch", e => {
   }
   if (r.headers.has("range") || /\.(mp4|mov|webm|m4v)$/i.test(u.pathname)) return;
   if (r.mode === "navigate" || /\/(index\.html)?$/.test(u.pathname)) {
-    e.respondWith(fetch(r).then(resp => {
+    const rede = fetch(r).then(resp => {
       if (resp.ok) { const copia = resp.clone(); caches.open(CASCA).then(c => c.put("./", copia)); }
       return resp;
-    }).catch(() => caches.match("./")));
+    });
+    /* sinal fraco: depois de 4 segundos abre a cópia guardada, se houver */
+    const espera = new Promise(ok => setTimeout(ok, 4000)).then(() => caches.match("./")).then(tem => tem || rede);
+    e.respondWith(Promise.race([rede, espera]).catch(() => caches.match("./")));
     return;
   }
   if (/\/(biblia|img|snd|icons|agenda)\//.test(u.pathname) || /manifest\.webmanifest$/.test(u.pathname))
