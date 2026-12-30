@@ -3150,15 +3150,18 @@ function lerCodigo(s){try{const m=String(s).match(/REC1:([A-Za-z0-9+/=\s]+)/);if
 function idb(){return new Promise((ok,no)=>{const r=indexedDB.open("abi-td",1);r.onupgradeneeded=()=>r.result.createObjectStore("audio");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function audioGuardar(id,blob){try{const db=await idb();await new Promise((ok,no)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(blob,id);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});return true}catch(e){return false}}
 async function audioLer(id){try{const db=await idb();return await new Promise((ok,no)=>{const q=db.transaction("audio").objectStore("audio").get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}catch(e){return null}}
+let comAudio=new Set();
+async function audioIds(){try{const db=await idb();return await new Promise((ok,no)=>{const q=db.transaction("audio").objectStore("audio").getAllKeys();q.onsuccess=()=>ok(new Set(q.result||[]));q.onerror=()=>no(q.error)})}catch(e){return new Set()}}
+function atualizaAudios(){return audioIds().then(n=>{const mudou=n.size!==comAudio.size||[...n].some(x=>!comAudio.has(x));comAudio=n;if(mudou&&feito.louvor)pintaLouv()})}
 async function audioApagar(id){try{const db=await idb();db.transaction("audio","readwrite").objectStore("audio").delete(id)}catch(e){}}
 function ytPronto(){return ytApi||(ytApi=new Promise((ok,no)=>{if(window.YT&&window.YT.Player)return ok();const ant=window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady=()=>{if(typeof ant==="function")try{ant()}catch(e){}ok()};
   const s=el("script",{src:"https://www.youtube.com/iframe_api"});s.onerror=()=>no(new Error("yt"));document.head.append(s);setTimeout(()=>no(new Error("yt-tempo")),15000)}).catch(e=>{ytApi=null;throw e}))}
 
 function pintaLouv(){const nos=louv.map(m=>{const sinc=m.l.some(x=>x[1]!=null),b=el("button",{className:"td-song",type:"button"},el("span",{className:"pl"},svg(I_PLAY)),
-      el("span",{},el("b",{textContent:m.t}),el("small",{textContent:[m.a,m.yt?"com vídeo":"",m.l.length+" linhas"].filter(Boolean).join(" · ")})),el("span",{className:"tg",textContent:sinc?"no ritmo":"no toque"}));
+      el("span",{},el("b",{textContent:m.t}),el("small",{textContent:[m.a,comAudio.has(m.id)?"toca sem internet":m.yt?"com vídeo":"",m.l.length+" linhas"].filter(Boolean).join(" · ")})),el("span",{className:"tg",textContent:sinc?"no ritmo":"no toque"}));
     b.onclick=()=>palco(m);return el("div",{className:"td-songw"},b,bt("Editar","td-pill",()=>formLouvor(m)))});
-  if(!louv.length)nos.push(el("div",{className:"td-box"},el("b",{textContent:"Ainda não tem louvor guardado."}),el("p",{className:"small",textContent:"Toque em Adicionar louvor, dê o nome, cole o link do YouTube e a letra. Leva um minuto, e ele fica guardado neste aparelho."})));
+  if(!louv.length)nos.push(el("div",{className:"td-box"},el("b",{textContent:"Ainda não tem louvor guardado."}),el("p",{className:"small",textContent:"Toque em Adicionar louvor, dê o nome e cole a letra. A música pode vir de um link do YouTube ou de um arquivo do celular, que fica guardado aqui e toca sem internet."})));
   nos.push(el("span",{className:"eyebrow",style:"margin-top:8px",textContent:"Salmos pra ler ou cantar juntos"}));
   SALMOS.forEach(n=>{const b=el("button",{className:"td-song",type:"button"},el("span",{className:"pl"},svg(I_PLAY)),el("span",{},el("b",{textContent:"Salmo "+n}),el("small",{textContent:"direto da Bíblia, uma linha por vez"})),el("span",{className:"tg",textContent:"no toque"}));
     b.onclick=()=>abrirSalmo(n);nos.push(b)});
@@ -3170,7 +3173,9 @@ async function abrirSalmo(n){let caps;try{caps=await carregar(19)}catch(e){toast
 function formLouvor(m){const novo=!m;m=m||{id:"l"+Date.now().toString(36),t:"",a:"",yt:"",l:[]};
   const t=el("input",{value:m.t,maxLength:120,placeholder:"Nome do louvor"}),a=el("input",{value:m.a||"",maxLength:80,placeholder:"Quem canta (opcional)"}),
     y=el("input",{value:m.yt?"https://youtu.be/"+m.yt:"",placeholder:"Cole o link do vídeo (opcional)",inputMode:"url",autocapitalize:"off"}),
-    x=el("textarea",{value:letraTxt(m),placeholder:"Cole a letra aqui, uma linha por verso.\nDeixe uma linha em branco entre as estrofes."}),msg=el("p",{className:"small"});
+    x=el("textarea",{value:letraTxt(m),placeholder:"Cole a letra aqui, uma linha por verso.\nDeixe uma linha em branco entre as estrofes."}),msg=el("p",{className:"small"}),
+    f=el("input",{type:"file",accept:"audio/*"}),fNota=el("span",{className:"small",style:"font-weight:500",textContent:comAudio.has(m.id)?"Este louvor já tem música guardada neste aparelho. Escolha outro arquivo só se quiser trocar.":"Opcional. O arquivo fica guardado neste aparelho e o louvor toca sem internet."});
+  let guardando=Promise.resolve();
   msg.setAttribute("role","status");
   const campo=(r,n)=>el("label",{className:"td-campo"},r,n);
   const salvar=()=>{const p=lerLetra(x.value),nome=(t.value.trim()||p.meta.ti||"").slice(0,120),id=ytId(y.value);
@@ -3178,11 +3183,13 @@ function formLouvor(m){const novo=!m;m=m||{id:"l"+Date.now().toString(36),t:"",a
     if(!p.l.length){msg.textContent="Cole a letra do louvor.";x.focus();return null}
     if(y.value.trim()&&!id){msg.textContent="Não reconheci esse link. Cole o link completo do vídeo no YouTube.";y.focus();return null}
     Object.assign(m,{t:nome,a:(a.value.trim()||p.meta.ar||"").slice(0,80),yt:id,l:p.l});
+    const arqv=f.files&&f.files[0];if(arqv){f.value="";guardando=audioGuardar(m.id,arqv).then(ok=>{if(!ok)toast("Este aparelho não deixou guardar a música. O louvor ficou salvo sem ela.");
+      else if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});return atualizaAudios()})}
     const i=louv.findIndex(k=>k.id===m.id);if(i>=0)louv[i]=m;else louv.unshift(m);louv=louv.slice(0,80);st.set("louvores",louv);pintaLouv();return m};
-  const corpo=[campo("Nome",t),campo("Artista ou ministério",a),campo("Link do YouTube",y),campo("Letra",x),
+  const corpo=[campo("Nome",t),campo("Artista ou ministério",a),campo("Link do YouTube",y),el("label",{className:"td-campo"},"Música do celular (pra ouvir sem internet)",f,fNota),campo("Letra",x),
     el("p",{className:"small",textContent:"Depois de salvar, toque em Sincronizar uma vez enquanto a música toca e a letra passa a andar sozinha. Se a letra colada já tiver os tempos (formato LRC, com [01:23.45] no começo das linhas), ela já entra no ritmo."}),msg,
-    el("div",{className:"row"},bt("Salvar e cantar","btn",()=>{const s=salvar();if(s){fechar();palco(s)}}),bt("Só salvar","btn ghost",()=>{if(salvar()){fechar();toast("Louvor guardado neste aparelho.")}}))];
-  if(!novo){let arma=0;const ap=bt("Apagar","btn sm ghost",()=>{if(arma&&Date.now()-arma<3500){louv=louv.filter(k=>k.id!==m.id);st.set("louvores",louv);audioApagar(m.id);fechar();pintaLouv();toast("Louvor apagado.")}else{arma=Date.now();ap.textContent="Apagar mesmo?"}});
+    el("div",{className:"row"},bt("Salvar e cantar","btn",()=>{const s=salvar();if(s){fechar();guardando.then(()=>palco(s))}}),bt("Só salvar","btn ghost",()=>{if(salvar()){fechar();toast("Louvor guardado neste aparelho.")}}))];
+  if(!novo){let arma=0;const ap=bt("Apagar","btn sm ghost",()=>{if(arma&&Date.now()-arma<3500){louv=louv.filter(k=>k.id!==m.id);st.set("louvores",louv);audioApagar(m.id).then(atualizaAudios);fechar();pintaLouv();toast("Louvor apagado.")}else{arma=Date.now();ap.textContent="Apagar mesmo?"}});
     corpo.push(el("div",{className:"row"},bt("Enviar pra outro celular","btn sm ghost",async()=>{const c=codigoDe(m);if(navigator.share){try{await navigator.share({text:c});return}catch(e){if(e&&e.name==="AbortError")return}}
       toast(await copiar(c)?"Código copiado. Mande pelo WhatsApp e, no outro celular, toque em Receber de outro celular.":"Não deu pra copiar por aqui.")}),ap))}
   abrir(novo?"Adicionar louvor":"Editar louvor",corpo)}
@@ -3226,7 +3233,7 @@ function palco(m){fecharPalco();fechar();
   const usarAudio=(blob,guardar)=>{try{if(k.yt&&k.yt.destroy)k.yt.destroy()}catch(e){}k.yt=null;k.ytOk=false;const cx=midia.querySelector(".yt");if(cx)cx.remove();
     if(k.url)URL.revokeObjectURL(k.url);k.url=URL.createObjectURL(blob);
     if(!k.au){k.au=el("audio",{controls:true,preload:"auto"});["play","pause","ended"].forEach(ev=>k.au.addEventListener(ev,()=>{if(!vivo())return;k.tocando=ev==="play";pinta()}));midia.append(k.au)}
-    k.au.src=k.url;k.fonte="audio";k.tocando=false;k.recado="Música do celular pronta. Dê o play.";if(guardar&&!m.fixo)audioGuardar(m.id,blob).then(ok=>{if(!ok&&vivo()){k.recado="A música toca agora, mas este aparelho não deixou guardá-la pra depois.";pinta()}});pinta()};
+    k.au.src=k.url;k.fonte="audio";k.tocando=false;k.recado="Música do celular pronta. Dê o play.";if(guardar&&!m.fixo)audioGuardar(m.id,blob).then(ok=>{atualizaAudios();if(ok&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});if(ok&&vivo()&&k.fonte==="audio"&&!k.tocando){k.recado="Música guardada neste aparelho: este louvor agora toca sem internet. Dê o play.";pinta()}if(!ok&&vivo()){k.recado="A música toca agora, mas este aparelho não deixou guardá-la pra depois.";pinta()}});pinta()};
   const arq=el("input",{type:"file",accept:"audio/*",hidden:true});arq.onchange=()=>{const f=arq.files&&arq.files[0];if(f)usarAudio(f,true);arq.value=""};
   function pinta(){if(!vivo())return;const sinc=linhas.some(l=>l.s!=null),play=pb(k.tocando?"Pausar":"Tocar",()=>k.tocando?pausar():tocar(),"go"),podeTocar=k.fonte!=="yt"||k.ytOk;
     if(k.modo==="marcar"){const falta=linhas.length-(k.i+1),b=el("button",{className:"btn td-marca",type:"button",textContent:falta?"Toque aqui quando começar a próxima linha":"Concluir"});b.onclick=marcar;
@@ -3236,7 +3243,7 @@ function palco(m){fecharPalco();fechar();
       c2.replaceChildren(pb("Letra antes",()=>{k.off=+(k.off+.5).toFixed(2);guarda();pinta()}),pb("Letra depois",()=>{k.off=+(k.off-.5).toFixed(2);guarda();pinta()}),m.fixo?"":pb("Refazer sincronia",comecar),pb("No toque",()=>{k.modo="toque";pinta()}),pb("Letra "+["P","M","G"][kfs],tamanho));
       aviso.textContent=k.recado||(k.fonte==="relogio"?"Sem música tocando aqui: dê o play na música em outro aparelho e toque em Tocar no mesmo instante.":k.off?"Ajuste da letra: "+(k.off>0?"+":"")+k.off.toLocaleString("pt-BR")+" s":"");return}
     c1.replaceChildren(pb("‹",()=>linha(k.i-1)),pb("Próxima linha",()=>linha(k.i+1),"go"),k.fonte!=="relogio"&&podeTocar?play:"");
-    c2.replaceChildren(pb("Do início",()=>{linha(-1);if(k.fonte!=="relogio")ir(0)}),sinc?pb("No ritmo",()=>{k.modo="auto";pinta()}):"",m.fixo?"":pb(sinc?"Refazer sincronia":"Sincronizar",comecar),m.fixo?"":k.fonte==="audio"?pb("Tirar música do celular",()=>audioApagar(m.id).then(()=>{if(vivo())palco(m)})):pb("Música do celular",()=>arq.click()),pb("Letra "+["P","M","G"][kfs],tamanho));
+    c2.replaceChildren(pb("Do início",()=>{linha(-1);if(k.fonte!=="relogio")ir(0)}),sinc?pb("No ritmo",()=>{k.modo="auto";pinta()}):"",m.fixo?"":pb(sinc?"Refazer sincronia":"Sincronizar",comecar),m.fixo?"":k.fonte==="audio"?pb("Tirar música do celular",()=>audioApagar(m.id).then(()=>{atualizaAudios();if(vivo())palco(m)})):pb("Música do celular",()=>arq.click()),pb("Letra "+["P","M","G"][kfs],tamanho));
     aviso.textContent=k.recado||(m.fixo?"Toque na tela pra passar pra linha seguinte.":"Toque na tela pra passar a linha. Pra letra andar sozinha, toque em Sincronizar uma vez enquanto a música toca.")}
   function tamanho(){kfs=(kfs+1)%KFS.length;st.set("kfs",kfs);letra.style.setProperty("--kfs",KFS[kfs]+"px");pinta()}
   letra.onclick=e=>{const p=e.target.closest("p"),n=p?+p.dataset.i:-1;k.recado="";
@@ -3254,14 +3261,14 @@ function palco(m){fecharPalco();fechar();
         semYt(c===101||c===150?"Esse vídeo não deixa tocar fora do YouTube. Troque pelo link de outro vídeo do mesmo louvor (os que têm a letra costumam deixar) ou use Música do celular."
           :c===100||c===2?"Não achei esse vídeo: ele pode ter sido apagado, ou o link ficou incompleto. Feche e toque em Editar pra colar o link de novo."
           :"O vídeo não abriu aqui. Tente de novo daqui a pouco, ou use Música do celular.")}}})})
-      .catch(()=>{if(vivo())semYt("Não deu pra abrir o YouTube agora. Confira a internet.")})};
+      .catch(()=>{if(vivo())semYt(navigator.onLine===false?"Sem internet o vídeo não abre. Pra ouvir este louvor sem internet, toque em Música do celular e escolha o arquivo dele: fica guardado neste aparelho.":"Não deu pra abrir o YouTube agora. Confira a internet.")})};
   /* a música do celular, quando já foi escolhida pra este louvor, vem antes do vídeo */
   if(m.fixo)video();else audioLer(m.id).then(b=>{if(!vivo())return;if(b)usarAudio(b,false);else video()});
   pinta();respiro();if(window.ResizeObserver){k.ro=new ResizeObserver(respiro);k.ro.observe(letra)}
   linha(k.modo==="toque"?0:-1);letra.scrollTop=0;k.raf=requestAnimationFrame(quadro)}
 INI.louvor=function(){$("#tdSongNovo").onclick=()=>formLouvor();$("#tdSongCod").onclick=receberLouvor;
-  $("#tdSongNota").textContent="Os louvores ficam guardados só neste aparelho. As letras e as gravações pertencem aos autores: aqui vocês colam a letra pra uso de vocês, e a música vem do YouTube"+(NO_CLAUDE?" (no aplicativo Reconciliação) ":" ")+"ou de um arquivo do celular."};
-AO.louvor=function(){pintaLouv()};
+  $("#tdSongNota").textContent="Os louvores ficam guardados só neste aparelho. As letras e as gravações pertencem aos autores: aqui vocês colam a letra pra uso de vocês, e a música vem do YouTube"+(NO_CLAUDE?" (no aplicativo Reconciliação) ":" ")+"ou de um arquivo do celular. Com o arquivo do celular, o louvor toca sem internet."};
+AO.louvor=function(){pintaLouv();atualizaAudios()};
 /* ===== AVISOS: jejum de sexta, devocional surpresa e consagração surpresa =====
    As datas das surpresas saem de uma conta feita com a própria data, igual nos dois celulares, e só aparecem na véspera.
    A cada 14 dias caem dois devocionais e uma consagração, nunca em dias colados; a consagração nunca cai na sexta, que já é de jejum. */
