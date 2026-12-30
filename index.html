@@ -780,7 +780,7 @@ li.just .grow.done-t::after{content:"";position:absolute;left:0;right:0;top:52%;
 .td-song b{display:block;font-family:var(--display);font-size:21px;line-height:1.1;color:var(--head)}
 .td-song small{color:var(--muted);font-size:12px}
 .td-song .tg{font-size:11px;font-weight:700;color:var(--atext);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
-.td-palco{position:fixed;inset:0;z-index:26;background:#14070b;color:#f8efe2;display:grid;grid-template-rows:auto auto 1fr auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-right,0px));gap:10px}
+.td-palco{position:fixed;inset:0;z-index:26;background:#14070b;color:#f8efe2;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-right,0px));gap:10px}
 .td-palco .tp{display:flex;align-items:center;gap:10px}
 .td-palco .tp b{flex:1;min-width:0;font-family:var(--display);font-size:22px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .td-palco .tp small{display:block;font-family:var(--body);font-size:12px;opacity:.7;font-weight:500}
@@ -790,9 +790,12 @@ li.just .grow.done-t::after{content:"";position:absolute;left:0;right:0;top:52%;
 .td-midia{display:grid;gap:8px}
 .td-midia .yt{aspect-ratio:16/9;max-height:30vh;width:100%;max-width:520px;margin:0 auto;background:#000;border-radius:14px;overflow:hidden}
 .td-midia .yt iframe,.td-midia .yt>div{width:100%;height:100%;border:0;display:block}
+@media (max-height:700px){.td-midia .yt{max-height:24vh;width:min(100%,42.6vh)}}   /* celular baixinho: vídeo menor, mais letra */
 .td-midia audio{width:100%;height:40px}
-.td-letra{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:28vh 4px;display:grid;gap:.85em;align-content:start;text-align:center;font-family:var(--display);font-size:var(--kfs,30px);line-height:1.18;mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.td-letra{position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 4px;display:grid;gap:.85em;align-content:start;text-align:center;font-family:var(--display);font-size:var(--kfs,30px);line-height:1.18;mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
 .td-letra::-webkit-scrollbar{display:none}
+/* o respiro de cima e de baixo vai por dentro da rolagem: assim a letra encolhe e os botões nunca saem da tela */
+.td-letra::before,.td-letra::after{content:"";height:var(--kpad,18vh)}
 .td-letra p{margin:0;opacity:.34;transition:opacity .35s,transform .35s;transform:scale(.9);text-wrap:balance;cursor:pointer}
 .td-letra p.gap{min-height:.6em}
 .td-letra p.ja{opacity:.5}
@@ -3189,7 +3192,8 @@ function receberLouvor(){const x=el("textarea",{placeholder:"Cole aqui o código
       louv.unshift(m);louv=louv.slice(0,80);st.set("louvores",louv);pintaLouv();fechar();toast("“"+m.t+"” guardado neste aparelho.")}))])}
 
 /* o palco: tela cheia com a letra grande */
-function fecharPalco(){const k=K;if(!k)return;K=null;cancelAnimationFrame(k.raf);try{if(k.yt&&k.yt.destroy)k.yt.destroy()}catch(e){}
+const DICA_YT="Toque no próprio vídeo, aqui em cima, pra música começar: neste celular o primeiro play precisa ser nele.";
+function fecharPalco(){const k=K;if(!k)return;K=null;cancelAnimationFrame(k.raf);clearTimeout(k.dica);if(k.ro)k.ro.disconnect();try{if(k.yt&&k.yt.destroy)k.yt.destroy()}catch(e){}
   if(k.au){try{k.au.pause()}catch(e){}k.au.removeAttribute("src")}if(k.url)URL.revokeObjectURL(k.url);if(k.trava&&k.trava.release)k.trava.release().catch(()=>{});
   k.P.remove();document.documentElement.style.removeProperty("overflow");removeEventListener("keydown",k.tecla);if(k.volta&&k.volta.focus)try{k.volta.focus({preventScroll:true})}catch(e){}}
 function palco(m){fecharPalco();fechar();
@@ -3200,11 +3204,13 @@ function palco(m){fecharPalco();fechar();
   linhas.forEach((l,n)=>{l.n=el("p",{textContent:l.x});l.n.dataset.i=n;if(l.gap)l.n.style.marginTop=".9em";letra.append(l.n)});
   const vivo=()=>K===k,pb=(txt,f,cls)=>{const b=el("button",{className:"td-pb"+(cls?" "+cls:""),type:"button"},txt);b.onclick=f;return b};
   const agora=()=>k.fonte==="yt"?(k.ytOk&&k.yt.getCurrentTime?k.yt.getCurrentTime()||0:0):k.fonte==="audio"?k.au.currentTime||0:k.tocando?(performance.now()-k.t0)/1000:k.tp;
-  const tocar=()=>{if(k.fonte==="yt"){if(k.ytOk)k.yt.playVideo()}else if(k.fonte==="audio")k.au.play().catch(()=>{});else{k.t0=performance.now()-k.tp*1000;k.tocando=true;pinta()}};
+  const tocar=()=>{if(k.fonte==="yt"){if(k.ytOk){k.yt.playVideo();clearTimeout(k.dica);   // no iPhone o primeiro play só vale no próprio vídeo: se não começou, avisa
+      k.dica=setTimeout(()=>{if(!vivo()||k.fonte!=="yt"||k.tocando)return;let e=-1;try{e=k.yt.getPlayerState()}catch(x){}if(e===1||e===3)return;k.recado=DICA_YT;pinta()},2200)}}else if(k.fonte==="audio")k.au.play().catch(()=>{});else{k.t0=performance.now()-k.tp*1000;k.tocando=true;pinta()}};
   const pausar=()=>{if(k.fonte==="yt"){if(k.ytOk)k.yt.pauseVideo()}else if(k.fonte==="audio")k.au.pause();else{k.tp=agora();k.tocando=false;pinta()}};
   const ir=s=>{s=Math.max(0,s);if(k.fonte==="yt"){if(k.ytOk)k.yt.seekTo(s,true)}else if(k.fonte==="audio"){try{k.au.currentTime=s}catch(e){}}else{k.tp=s;k.t0=performance.now()-s*1000}};
   const linha=i=>{i=Math.max(-1,Math.min(linhas.length-1,i));if(i===k.i)return;k.i=i;linhas.forEach((l,n)=>{l.n.classList.toggle("at",n===i);l.n.classList.toggle("ja",n<i);if(n!==i)l.n.style.removeProperty("--kp")});
     const alvo=linhas[Math.max(0,i)];if(alvo)letra.scrollTo({top:alvo.n.offsetTop-letra.clientHeight/2+alvo.n.offsetHeight/2,behavior:RM?"auto":"smooth"})};
+  const respiro=()=>{if(vivo())letra.style.setProperty("--kpad",Math.max(24,Math.round(letra.clientHeight*.42))+"px")};
   const quadro=()=>{if(!vivo())return;k.raf=requestAnimationFrame(quadro);if(k.modo!=="auto")return;const t=agora()+k.off;let i=-1,prox=null;
     for(let n=0;n<linhas.length;n++){const s=linhas[n].s;if(s==null)continue;if(s<=t)i=n;else{prox=s;break}}
     if(i!==k.i)linha(i);if(i>=0){const ini=linhas[i].s,dur=Math.max(.5,Math.min(prox!=null?prox-ini:5,9));linhas[i].n.style.setProperty("--kp",Math.max(0,Math.min(100,(t-ini)/dur*100)).toFixed(1)+"%")}};
@@ -3214,7 +3220,9 @@ function palco(m){fecharPalco();fechar();
   const marcar=()=>{const i=k.i+1;if(i>=linhas.length){concluir();return}k.marcas[i]=agora();linha(i);if(i===linhas.length-1)concluir();else pinta()};
   const comecar=()=>{k.modo="marcar";k.marcas=[];k.recado="";linha(-1);ir(0);tocar();pinta()};
   const semYt=txt=>{try{if(k.yt&&k.yt.destroy)k.yt.destroy()}catch(e){}k.yt=null;k.ytOk=false;const cx=midia.querySelector(".yt");if(cx)cx.remove();if(k.fonte==="yt"){k.fonte="relogio";k.tocando=false}k.recado=txt;
-    midia.prepend(el("a",{className:"td-pb",href:"https://www.youtube.com/watch?v="+m.yt,target:"_blank",rel:"noopener",textContent:"Abrir o vídeo no YouTube",style:"text-decoration:none;justify-self:center"}));pinta()};
+    const elo=(t,h,cls)=>el("a",{className:"td-pb"+(cls||""),href:h,target:"_blank",rel:"noopener",textContent:t,style:"text-decoration:none;justify-self:center"}),elos=[elo("Abrir o vídeo no YouTube","https://www.youtube.com/watch?v="+m.yt)];
+    if(NO_CLAUDE&&!m.fixo){const c=codigoDe(m).slice(5);if(c.length<24000)elos.unshift(elo("Cantar com o vídeo no aplicativo",URL_APP+"#louvor="+encodeURIComponent(c)," go"))}
+    midia.querySelectorAll("a.td-pb").forEach(a=>a.remove());midia.prepend(...elos);pinta()};
   const usarAudio=(blob,guardar)=>{try{if(k.yt&&k.yt.destroy)k.yt.destroy()}catch(e){}k.yt=null;k.ytOk=false;const cx=midia.querySelector(".yt");if(cx)cx.remove();
     if(k.url)URL.revokeObjectURL(k.url);k.url=URL.createObjectURL(blob);
     if(!k.au){k.au=el("audio",{controls:true,preload:"auto"});["play","pause","ended"].forEach(ev=>k.au.addEventListener(ev,()=>{if(!vivo())return;k.tocando=ev==="play";pinta()}));midia.append(k.au)}
@@ -3228,7 +3236,7 @@ function palco(m){fecharPalco();fechar();
       c2.replaceChildren(pb("Letra antes",()=>{k.off=+(k.off+.5).toFixed(2);guarda();pinta()}),pb("Letra depois",()=>{k.off=+(k.off-.5).toFixed(2);guarda();pinta()}),m.fixo?"":pb("Refazer sincronia",comecar),pb("No toque",()=>{k.modo="toque";pinta()}),pb("Letra "+["P","M","G"][kfs],tamanho));
       aviso.textContent=k.recado||(k.fonte==="relogio"?"Sem música tocando aqui: dê o play na música em outro aparelho e toque em Tocar no mesmo instante.":k.off?"Ajuste da letra: "+(k.off>0?"+":"")+k.off.toLocaleString("pt-BR")+" s":"");return}
     c1.replaceChildren(pb("‹",()=>linha(k.i-1)),pb("Próxima linha",()=>linha(k.i+1),"go"),k.fonte!=="relogio"&&podeTocar?play:"");
-    c2.replaceChildren(pb("Do início",()=>{linha(-1);if(k.fonte!=="relogio")ir(0)}),sinc?pb("No ritmo",()=>{k.modo="auto";pinta()}):"",m.fixo?"":pb(sinc?"Refazer sincronia":"Sincronizar",comecar),k.fonte==="audio"||m.fixo?"":pb("Música do celular",()=>arq.click()),pb("Letra "+["P","M","G"][kfs],tamanho));
+    c2.replaceChildren(pb("Do início",()=>{linha(-1);if(k.fonte!=="relogio")ir(0)}),sinc?pb("No ritmo",()=>{k.modo="auto";pinta()}):"",m.fixo?"":pb(sinc?"Refazer sincronia":"Sincronizar",comecar),m.fixo?"":k.fonte==="audio"?pb("Tirar música do celular",()=>audioApagar(m.id).then(()=>{if(vivo())palco(m)})):pb("Música do celular",()=>arq.click()),pb("Letra "+["P","M","G"][kfs],tamanho));
     aviso.textContent=k.recado||(m.fixo?"Toque na tela pra passar pra linha seguinte.":"Toque na tela pra passar a linha. Pra letra andar sozinha, toque em Sincronizar uma vez enquanto a música toca.")}
   function tamanho(){kfs=(kfs+1)%KFS.length;st.set("kfs",kfs);letra.style.setProperty("--kfs",KFS[kfs]+"px");pinta()}
   letra.onclick=e=>{const p=e.target.closest("p"),n=p?+p.dataset.i:-1;k.recado="";
@@ -3238,13 +3246,19 @@ function palco(m){fecharPalco();fechar();
   k.tecla=e=>{if(e.key==="Escape")fecharPalco();else if((e.key===" "||e.key==="ArrowRight"||e.key==="ArrowDown")&&e.target===document.body){e.preventDefault();if(k.modo==="marcar")marcar();else if(k.modo==="toque"){linha(k.i+1)}else k.tocando?pausar():tocar()}else if((e.key==="ArrowLeft"||e.key==="ArrowUp")&&k.modo==="toque"&&e.target===document.body){e.preventDefault();linha(k.i-1)}};
   addEventListener("keydown",k.tecla);document.body.append(P);document.documentElement.style.overflow="hidden";try{x.focus({preventScroll:true})}catch(e){}
   if(navigator.wakeLock&&navigator.wakeLock.request)navigator.wakeLock.request("screen").then(t=>{if(vivo())k.trava=t;else t.release()}).catch(()=>{});
-  if(m.yt&&NO_CLAUDE)semYt("Aqui dentro do Claude o vídeo não toca junto com a letra. No aplicativo Reconciliação ele toca aqui em cima.");
-  else if(m.yt){k.fonte="yt";const cx=el("div",{className:"yt"}),alvo=el("div");cx.append(alvo);midia.prepend(cx);
+  const video=()=>{if(!m.yt)return;
+    if(NO_CLAUDE){semYt("Aqui dentro do Claude o vídeo não toca. Toque em Cantar com o vídeo no aplicativo, ou use Música do celular.");return}
+    k.fonte="yt";pinta();const cx=el("div",{className:"yt"}),alvo=el("div");cx.append(alvo);midia.prepend(cx);
     ytPronto().then(()=>{if(!vivo()||k.fonte!=="yt")return;k.yt=new window.YT.Player(alvo,{videoId:m.yt,host:"https://www.youtube-nocookie.com",playerVars:{playsinline:1,rel:0,modestbranding:1},
-      events:{onReady:()=>{if(vivo()){k.ytOk=true;pinta()}},onStateChange:e=>{if(vivo()){k.tocando=e.data===1;pinta()}},onError:()=>{if(vivo())semYt("Esse vídeo não deixa tocar fora do YouTube. Tente o link de outro vídeo do mesmo louvor: os que têm a letra costumam deixar.")}}})})
-      .catch(()=>{if(vivo())semYt("Não deu pra abrir o YouTube agora. Confira a internet.")})}
-  if(!m.fixo)audioLer(m.id).then(b=>{if(b&&vivo()&&k.fonte==="relogio")usarAudio(b,false)});
-  pinta();linha(k.modo==="toque"?0:-1);letra.scrollTop=0;k.raf=requestAnimationFrame(quadro)}
+      events:{onReady:()=>{if(vivo()){k.ytOk=true;pinta()}},onStateChange:e=>{if(vivo()){k.tocando=e.data===1;if(k.tocando&&k.recado===DICA_YT)k.recado="";pinta()}},onError:e=>{if(!vivo())return;const c=e&&e.data;
+        semYt(c===101||c===150?"Esse vídeo não deixa tocar fora do YouTube. Troque pelo link de outro vídeo do mesmo louvor (os que têm a letra costumam deixar) ou use Música do celular."
+          :c===100||c===2?"Não achei esse vídeo: ele pode ter sido apagado, ou o link ficou incompleto. Feche e toque em Editar pra colar o link de novo."
+          :"O vídeo não abriu aqui. Tente de novo daqui a pouco, ou use Música do celular.")}}})})
+      .catch(()=>{if(vivo())semYt("Não deu pra abrir o YouTube agora. Confira a internet.")})};
+  /* a música do celular, quando já foi escolhida pra este louvor, vem antes do vídeo */
+  if(m.fixo)video();else audioLer(m.id).then(b=>{if(!vivo())return;if(b)usarAudio(b,false);else video()});
+  pinta();respiro();if(window.ResizeObserver){k.ro=new ResizeObserver(respiro);k.ro.observe(letra)}
+  linha(k.modo==="toque"?0:-1);letra.scrollTop=0;k.raf=requestAnimationFrame(quadro)}
 INI.louvor=function(){$("#tdSongNovo").onclick=()=>formLouvor();$("#tdSongCod").onclick=receberLouvor;
   $("#tdSongNota").textContent="Os louvores ficam guardados só neste aparelho. As letras e as gravações pertencem aos autores: aqui vocês colam a letra pra uso de vocês, e a música vem do YouTube"+(NO_CLAUDE?" (no aplicativo Reconciliação) ":" ")+"ou de um arquivo do celular."};
 AO.louvor=function(){pintaLouv()};
@@ -3344,6 +3358,16 @@ if(TEM_APP&&INSTALADO&&"caches" in window)addEventListener("load",()=>setTimeout
 /* liga e desliga a aba junto com o resto do site */
 function aoMudar(){if(naAba())painel(location.hash==="#salomao"?"salomao":atual,{fica:true,quieto:true});else{fechar();limparSel();fecharPalco()}}
 addEventListener("hashchange",aoMudar);aoMudar();
+/* link "Cantar com o vídeo no aplicativo", vindo do Claude: #louvor=<código> guarda o louvor aqui e já abre pra cantar */
+let chegando=null;
+function chegaLouvor(){const h=location.hash;
+  if(h.indexOf("#louvor=")===0){let m=null;try{m=lerCodigo("REC1:"+decodeURIComponent(h.slice(8)))}catch(e){}chegando=m||false;location.replace("#biblia");return}
+  if(chegando===null)return;const m=chegando;chegando=null;if(!naAba())return;painel("louvor");
+  if(!m){toast("O louvor não chegou inteiro. Abra de novo pelo botão Cantar com o vídeo no aplicativo.");return}
+  const tem=louv.find(k=>k.t===m.t&&(k.yt||"")===(m.yt||""));
+  if(!tem){louv.unshift(m);louv=louv.slice(0,80);st.set("louvores",louv);pintaLouv()}
+  palco(tem||m)}
+addEventListener("hashchange",chegaLouvor);chegaLouvor();
 })();
 </script>
 <script>
